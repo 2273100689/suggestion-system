@@ -126,8 +126,24 @@ async function initDB() {
       ['薪酬绩效', 6],
       ['企业文化与团建', 7],
       ['其他建议', 8],
+      ['小改小革', 9],
+      ['科技创新', 10],
+      ['交通出行', 11],
     ];
     for (const [name, order] of cats) {
+      db.run('INSERT INTO categories (name, sort_order) VALUES (?, ?)', [name, order]);
+    }
+  }
+
+  // 迁移：已有数据库补充新增分类
+  const extraCats = [
+    ['小改小革', 9],
+    ['科技创新', 10],
+    ['交通出行', 11],
+  ];
+  for (const [name, order] of extraCats) {
+    const exists = getFirst(db.exec(`SELECT COUNT(*) as c FROM categories WHERE name = '${name.replace(/'/g, "''")}'`)[0]);
+    if (!exists || exists.c === 0) {
       db.run('INSERT INTO categories (name, sort_order) VALUES (?, ?)', [name, order]);
     }
   }
