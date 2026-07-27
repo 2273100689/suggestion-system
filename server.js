@@ -110,6 +110,11 @@ app.post('/status', (req, res) => {
 
 // =================== 管理员页面 ===================
 
+// /admin 自动跳转到登录页
+app.get('/admin', (req, res) => {
+  res.redirect('/admin/login');
+});
+
 // 登录页
 app.get('/admin/login', (req, res) => {
   res.render('admin/login', { error: null });
