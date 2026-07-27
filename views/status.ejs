@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>查询回复结果</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="logo-area">
+        <div class="logo-icon">🔍</div>
+        <h1>查询回复结果</h1>
+      </div>
+      <p class="subtitle">查看你提交的建议处理进度和工会回复</p>
+    </header>
+
+    <form method="POST" action="/status" class="suggestion-form">
+      <div class="form-group">
+        <label>查询方式</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="query_type" value="id" checked>
+            <span>按编号查询</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="query_type" value="phone">
+            <span>按手机号查询</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="query_value">
+          <span id="queryLabel">建议编号</span> <span class="required">*</span>
+        </label>
+        <input type="text" name="query_value" id="query_value" required
+               placeholder="提交成功后获得的编号数字">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">🔍 查询</button>
+    </form>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (searched && suggestion && !Array.isArray(suggestion)) { %>
+      <% const s = suggestion; %>
+      <div class="result-card">
+        <div class="result-header">
+          <span class="result-id">#<%= s.id %></span>
+          <span class="status-badge status-<%= s.status %>">
+            <% if (s.status === 'pending') { %>待处理<% }
+               else if (s.status === 'reviewing') { %>处理中<% }
+               else if (s.status === 'resolved') { %>已回复<% }
+               else if (s.status === 'rejected') { %>已驳回<% } %>
+          </span>
+        </div>
+        <h3><%= s.title %></h3>
+        <div class="result-meta">
+          <span>分类：<%= s.category_name || '未分类' %></span>
+          <span>提交时间：<%= s.created_at %></span>
+        </div>
+        <div class="result-content">
+          <p><%= s.content %></p>
+        </div>
+        <% if (s.admin_reply) { %>
+          <div class="result-reply">
+            <div class="reply-label">📢 工会回复</div>
+            <p><%= s.admin_reply %></p>
+            <span class="reply-time"><%= s.replied_at %></span>
+          </div>
+        <% } else { %>
+          <div class="result-pending">
+            <p>⏳ 您的建议正在处理中，请耐心等待。</p>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (searched && suggestion && Array.isArray(suggestion)) { %>
+      <h3 style="margin-top:1.5rem;">共找到 <%= suggestion.length %> 条记录</h3>
+      <% suggestion.forEach(function(s) { %>
+        <div class="result-card">
+          <div class="result-header">
+            <span class="result-id">#<%= s.id %></span>
+            <span class="status-badge status-<%= s.status %>">
+              <% if (s.status === 'pending') { %>待处理<% }
+                 else if (s.status === 'reviewing') { %>处理中<% }
+                 else if (s.status === 'resolved') { %>已回复<% }
+                 else if (s.status === 'rejected') { %>已驳回<% } %>
+            </span>
+          </div>
+          <h3><%= s.title %></h3>
+          <div class="result-meta">
+            <span>提交时间：<%= s.created_at %></span>
+          </div>
+          <div class="result-content">
+            <p><%= s.content %></p>
+          </div>
+          <% if (s.admin_reply) { %>
+            <div class="result-reply">
+              <div class="reply-label">📢 工会回复</div>
+              <p><%= s.admin_reply %></p>
+            </div>
+          <% } else { %>
+            <div class="result-pending">
+              <p>⏳ 处理中...</p>
+            </div>
+          <% } %>
+        </div>
+      <% }); %>
+    <% } %>
+
+    <div class="back-link">
+      <a href="/">← 返回首页</a>
+    </div>
+
+    <footer class="site-footer">
+      <p class="footer-note">质量技术工会 · 用心倾听每一条声音</p>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.querySelectorAll('input[name="query_type"]').forEach(r => {
+      r.addEventListener('change', function() {
+        const label = document.getElementById('queryLabel');
+        label.textContent = this.value === 'id' ? '建议编号' : '手机号';
+        document.getElementById('query_value').placeholder =
+          this.value === 'id' ? '提交成功后获得的编号数字' : '填写提交时使用的手机号';
+      });
+    });
+  </script>
+</body>
+</html>

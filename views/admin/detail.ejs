@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>建议详情</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="container container-narrow">
+    <header class="admin-header">
+      <div>
+        <h1>建议详情 #<%= suggestion.id %></h1>
+      </div>
+      <div class="admin-nav">
+        <a href="/admin/dashboard" class="btn btn-sm">← 返回列表</a>
+        <a href="/admin/qrcode" class="btn btn-sm">📱 二维码</a>
+        <a href="/" class="btn btn-sm btn-outline">🏠 首页</a>
+        <a href="/admin/logout" class="btn btn-sm btn-outline">退出</a>
+      </div>
+    </header>
+
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <!-- 建议详情卡片 -->
+    <div class="detail-card">
+      <div class="detail-header">
+        <span class="status-badge status-<%= suggestion.status %>">
+          <% if (suggestion.status === 'pending') { %>待处理<% }
+             else if (suggestion.status === 'reviewing') { %>处理中<% }
+             else if (suggestion.status === 'resolved') { %>已回复<% }
+             else if (suggestion.status === 'rejected') { %>已驳回<% } %>
+        </span>
+        <span class="detail-id">编号：<%= suggestion.id %></span>
+      </div>
+
+      <div class="detail-meta">
+        <span>分类：<%= suggestion.category_name || '未分类' %></span>
+        <span>提交时间：<%= suggestion.created_at %></span>
+        <% if (suggestion.nickname) { %><span>称呼：<%= suggestion.nickname %></span><% } %>
+        <% if (suggestion.phone) { %><span>手机：<%= suggestion.phone %></span><% } %>
+      </div>
+
+      <h2 class="detail-title"><%= suggestion.title %></h2>
+
+      <div class="detail-content">
+        <p><%= suggestion.content %></p>
+      </div>
+
+      <% if (suggestion.admin_reply) { %>
+        <div class="detail-reply">
+          <div class="reply-label">📢 已回复（<%= suggestion.replied_at %>）</div>
+          <p><%= suggestion.admin_reply %></p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 回复表单 -->
+    <div class="reply-form card-panel">
+      <h3>✏️ 回复处理</h3>
+      <form method="POST" action="/admin/suggestion/<%= suggestion.id %>">
+        <div class="form-group">
+          <label for="status">处理状态</label>
+          <select name="status" id="status">
+            <option value="reviewing" <%= suggestion.status === 'reviewing' ? 'selected' : '' %>>处理中</option>
+            <option value="resolved" <%= suggestion.status === 'resolved' ? 'selected' : '' %>>已解决</option>
+            <option value="rejected" <%= suggestion.status === 'rejected' ? 'selected' : '' %>>已驳回</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="admin_reply">回复内容</label>
+          <textarea name="admin_reply" id="admin_reply" rows="5" placeholder="请回复处理意见……" maxlength="2000"><%= suggestion.admin_reply %></textarea>
+          <span class="char-count"><span id="replyLen"><%= suggestion.admin_reply.length %></span>/2000</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">📮 提交回复</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('admin_reply')?.addEventListener('input', function() {
+      document.getElementById('replyLen').textContent = this.value.length;
+    });
+  </script>
+</body>
+</html>

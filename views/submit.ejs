@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>提交意见建议</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="logo-area">
+        <div class="logo-icon">✏️</div>
+        <h1>提交意见建议</h1>
+      </div>
+      <p class="subtitle">你的每一条建议，都是推动进步的力量</p>
+    </header>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        <div class="alert-icon">✅</div>
+        <div>
+          <strong>提交成功！</strong>
+          <p>你的建议编号为：<span class="highlight"><%= success %></span></p>
+          <p>请牢记此编号，后续可凭编号或手机号查询回复。</p>
+          <a href="/status" class="btn btn-sm">查询回复</a>
+          <a href="/submit" class="btn btn-sm btn-outline">再提一条</a>
+        </div>
+      </div>
+    <% } else { %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/submit" class="suggestion-form">
+        <div class="form-group">
+          <label for="category_id">建议分类</label>
+          <select name="category_id" id="category_id">
+            <option value="">请选择分类（选填）</option>
+            <% categories.forEach(function(cat) { %>
+              <option value="<%= cat.id %>"><%= cat.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="title">建议标题 <span class="required">*</span></label>
+          <input type="text" name="title" id="title" placeholder="用一句话概括你的建议" required maxlength="100">
+        </div>
+
+        <div class="form-group">
+          <label for="content">建议内容 <span class="required">*</span></label>
+          <textarea name="content" id="content" rows="6" placeholder="请详细描述你的建议或意见……" required maxlength="2000"></textarea>
+          <span class="char-count"><span id="charLen">0</span>/2000</span>
+        </div>
+
+        <div class="form-group">
+          <label for="nickname">称呼（选填）</label>
+          <input type="text" name="nickname" id="nickname" placeholder="如：酿造车间一员工" maxlength="30">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">手机号（选填）</label>
+          <input type="tel" name="phone" id="phone" placeholder="填写后可凭手机号查询回复">
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="anonCheck" checked>
+            <span>匿名提交</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">📮 提交建议</button>
+      </form>
+    <% } %>
+
+    <div class="back-link">
+      <a href="/">← 返回首页</a>
+    </div>
+
+    <footer class="site-footer">
+      <p class="footer-note">质量技术工会 · 用心倾听每一条声音</p>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById('content')?.addEventListener('input', function() {
+      document.getElementById('charLen').textContent = this.value.length;
+    });
+  </script>
+</body>
+</html>

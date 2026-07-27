@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>职工意见建议征集 - 工会</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="logo-area">
+        <div class="logo-icon">🏭</div>
+        <h1>职工意见·建议征集</h1>
+      </div>
+      <p class="subtitle">质量技术工会</p>
+    </header>
+
+    <div class="card-grid">
+      <a href="/submit" class="card card-primary">
+        <div class="card-icon">✏️</div>
+        <h3>提交意见建议</h3>
+        <p>提交你的意见、建议或诉求，我们会认真对待每一条反馈</p>
+        <span class="card-btn">立即提交 →</span>
+      </a>
+
+      <a href="/status" class="card card-secondary">
+        <div class="card-icon">🔍</div>
+        <h3>查询回复结果</h3>
+        <p>输入编号或手机号，查看你的建议处理进度和回复</p>
+        <span class="card-btn">查询 →</span>
+      </a>
+    </div>
+
+    <div class="info-section">
+      <h2>📋 征集范围</h2>
+      <div class="category-tags">
+        <% categories.forEach(function(cat) { %>
+          <span class="tag"><%= cat.name %></span>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>🔒 隐私说明</h2>
+      <p>所有意见建议可匿名提交，你的个人信息（手机号）仅用于回复通知，严格保密。</p>
+    </div>
+
+    <footer class="site-footer">
+      <p>扫码进入 · 随时提交</p>
+      <div class="qr-placeholder" id="qrContainer">
+        <div class="qr-loading">加载二维码中...</div>
+      </div>
+      <p class="footer-note">质量技术工会 · 用心倾听每一条声音</p>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // 生成首页二维码
+    fetch('/api/qr')
+      .then(r => r.json())
+      .then(d => {
+        const c = document.getElementById('qrContainer');
+        c.innerHTML = `<img src="${d.qr}" alt="扫码进入" class="qr-img">`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二维码 - 意见建议征集</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="container container-narrow">
+    <header class="admin-header">
+      <div>
+        <h1>📱 入口二维码</h1>
+      </div>
+      <div class="admin-nav">
+        <a href="/admin/dashboard" class="btn btn-sm">← 返回列表</a>
+        <a href="/admin/logout" class="btn btn-sm btn-outline">退出</a>
+      </div>
+    </header>
+
+    <div class="qr-display">
+      <div class="qr-box">
+        <img src="<%= qrUrl %>" alt="扫码进入意见征集系统" class="qr-img">
+      </div>
+      <div class="qr-info">
+        <h3>🏭 质量技术工会意见建议征集</h3>
+        <p>扫码即可进入系统提交意见建议</p>
+        <p class="qr-url"><%= baseUrl %></p>
+        <p class="qr-tip">💡 建议将此二维码打印张贴在车间公告栏、食堂等人流集中处</p>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ 打印二维码</button>
+      </div>
+    </div>
+
+    <div class="back-link">
+      <a href="/admin/dashboard">← 返回管理后台</a>
+    </div>
+  </div>
+
+  <style>
+    @media print {
+      .admin-header, .admin-nav, .back-link, .btn { display: none; }
+      .qr-display { page-break-after: avoid; }
+    }
+  </style>
+</body>
+</html>

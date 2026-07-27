@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台 - 意见建议列表</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="container container-wide">
+    <header class="admin-header">
+      <div>
+        <h1>📋 意见建议管理</h1>
+        <p>欢迎回来，<strong><%= username %></strong></p>
+      </div>
+      <div class="admin-nav">
+        <a href="/admin/qrcode" class="btn btn-sm">📱 二维码</a>
+        <a href="/admin/export" class="btn btn-sm">📤 导出Excel</a>
+        <a href="/" class="btn btn-sm btn-outline">🏠 首页</a>
+        <a href="/admin/logout" class="btn btn-sm btn-outline">退出</a>
+      </div>
+    </header>
+
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+      <% const allStats = { pending: 0, reviewing: 0, resolved: 0, rejected: 0 }; %>
+      <% stats.forEach(function(s) { allStats[s.status] = s.count; }); %>
+      <div class="stat-card stat-pending">
+        <span class="stat-num"><%= allStats.pending %></span>
+        <span class="stat-label">待处理</span>
+      </div>
+      <div class="stat-card stat-reviewing">
+        <span class="stat-num"><%= allStats.reviewing %></span>
+        <span class="stat-label">处理中</span>
+      </div>
+      <div class="stat-card stat-resolved">
+        <span class="stat-num"><%= allStats.resolved %></span>
+        <span class="stat-label">已回复</span>
+      </div>
+      <div class="stat-card stat-all">
+        <span class="stat-num"><%= total %></span>
+        <span class="stat-label">总计</span>
+      </div>
+    </div>
+
+    <!-- 筛选 -->
+    <div class="filter-bar">
+      <a href="/admin/dashboard" class="filter-btn <%= !currentStatus ? 'active' : '' %>">全部</a>
+      <a href="/admin/dashboard?status=pending" class="filter-btn <%= currentStatus === 'pending' ? 'active' : '' %>">待处理</a>
+      <a href="/admin/dashboard?status=reviewing" class="filter-btn <%= currentStatus === 'reviewing' ? 'active' : '' %>">处理中</a>
+      <a href="/admin/dashboard?status=resolved" class="filter-btn <%= currentStatus === 'resolved' ? 'active' : '' %>">已回复</a>
+      <a href="/admin/dashboard?status=rejected" class="filter-btn <%= currentStatus === 'rejected' ? 'active' : '' %>">已驳回</a>
+    </div>
+
+    <!-- 列表 -->
+    <% if (suggestions.length === 0) { %>
+      <div class="empty-state">
+        <p>暂无意见建议</p>
+      </div>
+    <% } else { %>
+      <% suggestions.forEach(function(s) { %>
+        <a href="/admin/suggestion/<%= s.id %>" class="suggestion-row">
+          <div class="sug-header">
+            <span class="result-id">#<%= s.id %></span>
+            <span class="status-badge status-<%= s.status %>">
+              <% if (s.status === 'pending') { %>待处理<% }
+                 else if (s.status === 'reviewing') { %>处理中<% }
+                 else if (s.status === 'resolved') { %>已回复<% }
+                 else if (s.status === 'rejected') { %>已驳回<% } %>
+            </span>
+            <span class="sug-category"><%= s.category_name || '未分类' %></span>
+          </div>
+          <div class="sug-title"><%= s.title %></div>
+          <div class="sug-meta">
+            <span><%= s.created_at %></span>
+            <% if (s.nickname) { %><span>🙋 <%= s.nickname %><% } %>
+            <% if (s.phone) { %><span>📱 <%= s.phone %></span><% } %>
+          </div>
+          <% if (s.admin_reply) { %>
+            <div class="sug-reply-preview">💬 <%= s.admin_reply.substring(0, 60) %><%= s.admin_reply.length > 60 ? '...' : '' %></div>
+          <% } %>
+        </a>
+      <% }); %>
+    <% } %>
+
+    <!-- 分页 -->
+    <% if (totalPages > 1) { %>
+      <div class="pagination">
+        <% for (let p = 1; p <= totalPages; p++) { %>
+          <a href="/admin/dashboard?page=<%= p %><%= currentStatus ? '&status=' + currentStatus : '' %>"
+             class="page-btn <%= p === page ? 'active' : '' %>"><%= p %></a>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
